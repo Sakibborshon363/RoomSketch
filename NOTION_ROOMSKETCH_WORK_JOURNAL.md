@@ -2,7 +2,7 @@
 > **Status:** Completed & Deployed to Production 🟢  
 > **Live System:** [https://roomsketch.onrender.com](https://roomsketch.onrender.com)  
 > **Source Repository:** [GitHub - Sakibborshon363/RoomSketch](https://github.com/Sakibborshon363/RoomSketch) (`main`)  
-> **Version:** `2.6.0-PROD` | **Testing Status:** 16 Test Suites, 113 Unit Tests Passed (100% Pass Rate)
+> **Version:** `2.7.0-PROD` | **Testing Status:** 16 Frontend Suites (113 Tests) + 9 Backend Suites (35 Tests) = **148 Tests Passed (100% Pass Rate)**
 
 
 Executive Overview & Technical Contributions
@@ -16,8 +16,10 @@ RoomSketch is an architectural 2D & 3D Computer-Aided Design (CAD) and spatial p
 * **📊 Quantity Surveying (BoQ) Engine**: Computes net floor finish ($+10\%$ waste), wall paint area minus door/window aperture deductions, baseboard skirting, $+18\%$ trade labor, $+8\%$ contingency, 6 global currencies, and CSV export.
 * **🛡️ AI Architectural Ergonomics Scanner**: Audits IBC 1005 egress width ($\ge 90\text{cm}$), door clearance, bed side corridors ($\ge 60\text{cm}$), and kitchen sink/stove separation ($\ge 0.6\text{m}$), producing a $0-100$ score.
 * **🤖 Conversational AI Copilot**: Natural-language CAD assistant with text-to-plan generative spatial planning and cost consultation.
-* **⚙️ Autonomous SAT Collision Separator**: Separating Axis Theorem (SAT) collision detection for rotated boxes ($<5\text{ms}$) and 1-click iterative physics relaxation solver.
-* **☁️ Cloud Infrastructure as Code**: Decoupled multi-tier deployment on Render (`render.yaml`), Next.js server reverse proxy (`/api/*`), and standby wake-up fault tolerance.
+* **⚙️ Autonomous SAT Collision Separator**: Separating Axis Theorem (SAT) collision detection for rotated boxes ($<5\text{ms}$) and 1-click iterative physics relaxation solver (`autoResolveCollisions`).
+* **🏛️ Floor Plan to Architectural View Transition**: Converts 2D floor plans into orthographic AutoCAD-grade elevations (`elevationEngine.ts`, `CadElevationViewer.tsx`) with structural datum levels (`+1'-6"` to `+61'-6"`), 45° dimension ticks, and AI photorealistic exterior façades (`ArchitecturalViewViewer.tsx`) with external reference image upload.
+* **🏗️ AI Structure Generator & Photo-to-Architecture**: 1-click multi-story building generator with RCC $30\times30\text{cm}$ structural column grids (`aiStructureGenerator.ts`) and reverse-engineering from uploaded building photos (`imageToArchitectureEngine.ts`, `ImageToArchitectureModal.tsx`).
+* **☁️ Cloud Infrastructure & Cold-Start Resilience**: Decoupled multi-tier deployment on Render (`render.yaml`), Next.js server reverse proxy (`/api/*`), 24/7 GitHub Actions keep-alive, zero-failure `localStorage` project/floor mirroring, and standby wake-up auto-retry on login & registration.
 
 
 ## 🗂️ Commit-by-Commit Engineering Work Log
@@ -44,9 +46,12 @@ RoomSketch is an architectural 2D & 3D Computer-Aided Design (CAD) and spatial p
 | `fa8ca0b` | Tools | Price Manager | Standalone interactive Material Price Manager page (`/tools/material-price-manager`). | Provided administrative visibility into finish unit rates and square-meter pricing. |
 | `9e22b14` | Resilience | Standby Handling | Session preservation during Render 502/503 wake-up and auto-reconnect timer on login page. | Eliminated unexpected logouts during Render container sleep cycles. |
 | `fe7fadd` | Docs | Work Journal | Added formal development journal (`PROJECT_DEVELOPMENT_JOURNAL.md`) mapping all commits. | Provided definitive project documentation for academic evaluation and defense. |
-| `a83e1c9` | Phase 9 | Architectural Transition | Floor Plan to Architectural View transition engine (`elevationEngine.ts`, `CadElevationViewer.tsx`, `ArchitecturalViewViewer.tsx`), datum level markers (`+1'-6"` to `+61'-6"`), 45° architectural dimension ticks, title blocks, and external image reference upload. | Bridged 2D floor plans with AutoCAD-grade orthographic elevations and AI-suggested photorealistic building façades. |
-| `6b3f11e` | Phase 10 | AI & Auto-Architecture | AI Automated 2D Plan & Structure Generator (`aiStructureGenerator.ts`), RCC 30x30cm structural column grids, 1-Click SAT collision auto-fix (`autoResolveCollisions`), and Photo-to-Architecture AI (`imageToArchitectureEngine.ts`, `ImageToArchitectureModal.tsx`) reverse-engineering building photos into structural blueprints. | Automated end-to-end architectural synthesis from online building photos and 1-click collision separation. |
-| `7f83a12` | Reliability | Resilient Floor Plan & Project Creation | Zero-failure project creation (`createProject`), local storage persistence mirror (`roomsketch_custom_projects`), `AuthTokenFilter` demo token mapping, and non-blocking multi-floor addition (`addFloor`). | Resolved floor plan creation failures on cloud standby or unauthenticated demo states. |
+| `f34728c` / `dc0960b` | DevOps & Auth | Keep-Alive & Demo Login | Added `.github/workflows/keep-alive.yml` (24/7 health ping), proactive `/api/health` warmup, active wake-up poller, and 1-click instant demo login fallback. | Prevented Render free-tier standby delays from blocking user login. |
+| `4c22620` | Phase 9 | Architectural Transition | Floor Plan to Architectural View transition engine (`elevationEngine.ts`, `CadElevationViewer.tsx`, `ArchitecturalViewViewer.tsx`), datum level markers (`+1'-6"` to `+61'-6"`), 45° architectural dimension ticks, title blocks, and external image reference upload. | Bridged 2D floor plans with AutoCAD-grade orthographic elevations and AI-suggested photorealistic building façades. |
+| `b1f095c` | Phase 10 | AI & Auto-Architecture | AI Automated 2D Plan & Structure Generator (`aiStructureGenerator.ts`), RCC 30x30cm structural column grids, 1-Click SAT collision auto-fix (`autoResolveCollisions`), and Photo-to-Architecture AI (`imageToArchitectureEngine.ts`, `ImageToArchitectureModal.tsx`) reverse-engineering building photos into structural blueprints. | Automated end-to-end architectural synthesis from online building photos and 1-click collision separation. |
+| `d2fe72c` | Reliability | Resilient Floor Plan & Project Creation | Zero-failure project creation (`createProject`), local storage persistence mirror (`roomsketch_custom_projects`), `AuthTokenFilter` demo token mapping, and non-blocking multi-floor addition (`addFloor`). | Resolved floor plan creation failures on cloud standby or unauthenticated demo states. |
+| `90ec366` | Docs | Defense & User Manual | Generated comprehensive Word document (`ROOMSKETCH_USER_GUIDE_AND_DEFENSE_SHOWCASE.docx`) covering procedures, features, and defense talking points. | Provided a ready-to-present capstone showcase and user manual deliverable. |
+| `238a29b` | Auth UX | Registration Resilience | Added proactive `/api/health` warmup, auto-polling retry timer, 1-click instant demo access, and instant dashboard bypass on `/register`. | Eliminated failed signups during cloud backend cold starts. |
 
 
 ## 🔬 Mathematical & Algorithmic Formulations
@@ -87,14 +92,13 @@ When collisions or door obstructions are detected, the solver runs up to 5 passe
 ## 🧪 Quality Assurance & Test Verification
 
 ```
-Test Files  15 passed (15)
-     Tests  101 passed (101) - 100% Pass Rate
-  Duration  6.19s
+Test Files  16 passed (16)
+     Tests  113 passed (113) - 100% Pass Rate
 ```
 
-* **Frontend Test Suites (Vitest)**: 15 suites / 101 tests passing (`shortcutsModal`, `aiArchitectEngine`, `projectStore`, `boqEngine`, `elevationEngine`, `utils`, `floorAutosave`, `aiCopilotEngine`, `editorStore`, `authStore`, `engineeringLayers`, `furniture`, `collisionAndOpenings`, `threeDVisualizer`, `materialsExportShare`).
+* **Frontend Test Suites (Vitest)**: 16 suites / 113 tests passing (`shortcutsModal`, `aiArchitectEngine`, `projectStore`, `boqEngine`, `elevationEngine`, `aiStructureGenerator`, `utils`, `floorAutosave`, `aiCopilotEngine`, `editorStore`, `authStore`, `engineeringLayers`, `furniture`, `collisionAndOpenings`, `threeDVisualizer`, `materialsExportShare`).
 * **Backend Test Suite (JUnit 5 / Mockito)**: 35 tests passing across 9 test classes.
-* **Combined Total**: **136 unit and integration tests passing (100%)**.
-* **Next.js Production Build**: 0 errors across all 8 static and dynamic routes.
+* **Combined Total**: **148 unit and integration tests passing (100%)**.
+* **Next.js Production Build**: 0 errors across all 9 static and dynamic routes.
 
 

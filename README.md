@@ -5,7 +5,7 @@
 [![Spring Boot](https://img.shields.io/badge/Spring%20Boot-3.3.5-6DB33F?style=for-the-badge&logo=springboot&logoColor=white)](https://spring.io/projects/spring-boot)
 [![Java 21](https://img.shields.io/badge/Java-21%20LTS-ED8B00?style=for-the-badge&logo=openjdk&logoColor=white)](https://openjdk.org/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-16%20Relational%20DB-4169E1?style=for-the-badge&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
-[![Automated Tests](https://img.shields.io/badge/Tests-100%2F100%20Passing%20(100%25)-success?style=for-the-badge&logo=vitest&logoColor=white)](https://github.com/Sakibborshon363/RoomSketch)
+[![Automated Tests](https://img.shields.io/badge/Tests-148%2F148%20Passing%20(100%25)-success?style=for-the-badge&logo=vitest&logoColor=white)](https://github.com/Sakibborshon363/RoomSketch)
 
 ---
 
@@ -30,6 +30,8 @@ You can evaluate all platform features without manual registration:
 ### 📚 Official Project Documentation & Engineering Logs
 - **[Full IEEE 830 SRS & System Design Specification (ROOMSKETCH_SRS_SYSTEM_DESIGN.md)](ROOMSKETCH_SRS_SYSTEM_DESIGN.md)** — Exhaustive formal specifications, 3-tier cloud architecture diagrams, database data dictionary, mathematical derivations (SAT, BoQ, IBC heuristics), and REST API interface contracts.
 - **[Commit-by-Commit Work Journal & Engineering Log (PROJECT_DEVELOPMENT_JOURNAL.md)](PROJECT_DEVELOPMENT_JOURNAL.md)** — Detailed chronological record of every git commit, architectural rationale, technical mechanisms, and defense explanations for academic evaluation.
+- **[Notion Synced Work Journal (NOTION_ROOMSKETCH_WORK_JOURNAL.md)](NOTION_ROOMSKETCH_WORK_JOURNAL.md)** — Condensed engineering summary and mathematical formulations synchronized with the Notion workspace.
+- **[User Guide & Capstone Defense Showcase (ROOMSKETCH_USER_GUIDE_AND_DEFENSE_SHOWCASE.docx)](ROOMSKETCH_USER_GUIDE_AND_DEFENSE_SHOWCASE.docx)** — Complete user procedure guide, feature breakdown, and examiner defense talking points.
 
 ---
 
@@ -60,6 +62,7 @@ The system is architected as a clean modular monolith adhering to traditional so
 - **React 18 / TypeScript 5** (Strict mode)
 - **Tailwind CSS** (Architectural design tokens & responsive layout)
 - **Konva.js / React-Konva** (High-performance 2D HTML5 Canvas rendering engine)
+- **Three.js** (Procedural WebGL 3D spatial extrusion, cutaway/enclosure walls, PBR textures, soft PCF shadows)
 - **Zustand** (Predictable immutable application and CAD editor state management)
 - **React Hook Form & Zod** (Type-safe client-side schema validation)
 - **Lucide React** (Architectural vector iconography)
@@ -128,7 +131,11 @@ The database uses a normalized relational schema for ownership and floor hierarc
 | **Phase 5: Doors, Windows & Collision Validation** | Architectural doors (single, double, pocket) with 90° swing arcs, casement/picture windows, SAT collision detection engine, room containment validation, visual warning auras & inspector alerts | **COMPLETED** ✅ |
 | **Phase 6: Multi-Floor Management & Autosave** | Multi-level architectural stories (add, rename, duplicate, delete), debounced cloud autosave engine with live status pill, unsaved `beforeunload` guard, layer visibility toggles | **COMPLETED** ✅ |
 | **Phase 7: Materials, Exports & Tokenized Sharing** | 10 textured floor materials, 8 wall finishes, 14 furniture upholstery swatches, high-resolution PNG & A4 landscape architectural PDF sheet exporters, secure unguessable public read-only sharing links & dedicated viewer | **COMPLETED** ✅ |
-| **Phase 8: Production Cloud Deployment & Hardening** | Render Blueprint deployment, single-domain Next.js reverse proxy, Java 21 Docker multi-stage container, PostgreSQL connection pooling, 100% automated test coverage | **COMPLETED** ✅ |
+| **Phase 8: Production Cloud Deployment & Hardening** | Render Blueprint deployment, single-domain Next.js reverse proxy, Java 21 Docker multi-stage container, PostgreSQL connection pooling, keep-alive automation, and cold-start resilient auth/registration | **COMPLETED** ✅ |
+| **Phase 9: 3D Spatial Engine, MEP Layers, BoQ & AI Advisor** | Three.js WebGL 3D visualizer, Electrical/Plumbing/Lighting/HVAC CAD overlays, Bill of Quantities (BoQ) material takeoff in 6 currencies + CSV export, IBC 1005 ergonomics auditor, conversational AI Copilot, and standalone Material Price Manager | **COMPLETED** ✅ |
+| **Phase 10: Floor Plan to Architectural View Transition** | AutoCAD-grade orthographic CAD elevation engine (`CadElevationViewer`) with structural datum markers (`+1'-6"` to `+61'-6"`), 45° dimension ticks, title blocks, and photorealistic AI Façade Visualizer (`ArchitecturalViewViewer`) with external image reference upload | **COMPLETED** ✅ |
+| **Phase 11: AI Plan/Structure Generator & 1-Click SAT Fix** | Automated 2D floor plan & RCC 30×30cm structural column grid generator (`aiStructureGenerator`), 1-click SAT collision separator & door-clearance solver (`autoResolveCollisions`), and Photo-to-Architecture AI reverse engineering (`imageToArchitectureEngine`) | **COMPLETED** ✅ |
+| **Phase 12: Offline-Resilient Creation & Auth Continuity** | Zero-failure `localStorage` project & floor mirroring (`roomsketch_custom_projects`), `AuthTokenFilter` demo-session mapping, and standby wake-up auto-retry on login & registration | **COMPLETED** ✅ |
 
 ---
 
@@ -208,9 +215,9 @@ mvn test
 cd frontend
 npm test
 ```
-*Frontend test suite: 65 tests passed across 9 test suites (`utils.test.ts`, `authStore.test.ts`, `projectStore.test.ts`, `editorStore.test.ts`, `furniture.test.ts`, `collisionAndOpenings.test.ts`, `floorAutosave.test.ts`, `materialsExportShare.test.ts`, `shortcutsModal.test.ts`) — 100% pass rate.*
+*Frontend test suite: 113 tests passed across 16 test suites (`utils.test.ts`, `authStore.test.ts`, `projectStore.test.ts`, `editorStore.test.ts`, `furniture.test.ts`, `collisionAndOpenings.test.ts`, `floorAutosave.test.ts`, `materialsExportShare.test.ts`, `shortcutsModal.test.ts`, `boqEngine.test.ts`, `engineeringLayers.test.ts`, `threeDVisualizer.test.ts`, `aiArchitectEngine.test.ts`, `aiCopilotEngine.test.ts`, `elevationEngine.test.ts`, `aiStructureGenerator.test.ts`) — 100% pass rate.*
 
-**Combined Project Automated Tests: 100 tests passing (100% pass rate).**
+**Combined Project Automated Tests: 148 tests passing (100% pass rate).**
 
 ---
 

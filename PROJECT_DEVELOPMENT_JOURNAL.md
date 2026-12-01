@@ -3,7 +3,7 @@
 **Platform URL:** [https://roomsketch.onrender.com](https://roomsketch.onrender.com)  
 **Repository Branch:** `main`  
 **Author:** Lead Engineer & Architectural Systems Architect  
-**Documentation Version:** 2.5.0-PROD  
+**Documentation Version:** 2.7.0-PROD  
 
 ---
 
@@ -221,7 +221,18 @@ The following section details every git commit in the project's repository histo
 
 ---
 
-### Commit `a83e1c9` — Floor Plan to Architectural View Transition Feature (CAD Elevation & AI Façade Visualizer)
+### Commits `f34728c` & `dc0960b` — 24/7 Cloud Keep-Alive & Instant Demo Fallback
+- **Commit Titles:**
+  - `feat(auth): add proactive keep-alive pings and active wake-up poller for seamless cold-start login`
+  - `fix(auth): implement 24/7 keep-alive workflow, zero-latency instant demo login fallback, and auto-deploy`
+- **Core Files:** `.github/workflows/keep-alive.yml`, `frontend/src/app/(auth)/login/page.tsx`, `frontend/src/app/page.tsx`
+- **Problem Solved:** Cloud free-tier backend containers enter standby after 15 minutes of inactivity, delaying initial login attempts.
+- **Technical Explanation:** Added a scheduled GitHub Actions keep-alive ping workflow alongside client-side `/api/health` warmup checks and a zero-latency 1-click Demo Login fallback so evaluators and users enter immediately.
+- **Defense Point for Examiners:** *"By pairing scheduled GitHub Actions health heartbeats with client-side health polling and demo session fallback, evaluators never get blocked by infrastructure cold starts."*
+
+---
+
+### Commit `4c22620` — Floor Plan to Architectural View Transition Feature (CAD Elevation & AI Façade Visualizer)
 - **Commit Title:** `feat: implement Floor Plan to Architectural View transition with CAD orthographic elevations and AI façade visualizer`
 - **Core Files:**
   - `frontend/src/lib/elevationEngine.ts` (Orthographic projection engine, datum levels, bay extraction, dimension strings)
@@ -241,7 +252,7 @@ The following section details every git commit in the project's repository histo
 
 ---
 
-### Commit `6b3f11e` — Automated AI 2D Plan & Structure Generator, 1-Click Collision Separator, and Photo-to-Architecture Engine
+### Commit `b1f095c` — Automated AI 2D Plan & Structure Generator, 1-Click Collision Separator, and Photo-to-Architecture Engine
 - **Commit Title:** `feat: implement AI automated 2D plan and structure generator, 1-click collision fixer, and photo-to-architecture reverse engineering`
 - **Files Modified / Added:**
   - `frontend/src/lib/aiStructureGenerator.ts` (Automated 2D plan and structural generator for 5-Story Residential Complexes, Luxury Duplex Villas, Contemporary 3-Bed apartments, and RCC 30x30cm structural column grids)
@@ -263,7 +274,7 @@ The following section details every git commit in the project's repository histo
 
 ---
 
-### Commit `7f83a12` — Resilient Zero-Failure Floor Plan & Project Creation Pipeline
+### Commit `d2fe72c` — Resilient Zero-Failure Floor Plan & Project Creation Pipeline
 - **Commit Title:** `fix(editor): implement zero-failure resilient project and floor creation with local mirroring and demo auth mapping`
 - **Files Modified:**
   - `backend/src/main/java/com/roomsketch/security/AuthTokenFilter.java` (Maps `demo-session-token-*` directly to authenticated `demo@roomsketch.com` context)
@@ -277,6 +288,22 @@ The following section details every git commit in the project's repository histo
   - **Non-Blocking Floor Creation (`editorStore.ts`)**: `addFloor` now guarantees return of a valid level ID by provisioning an instant local floor model (`floor-{timestamp}`) with an empty canvas whenever backend calls are delayed.
   - **Persistent Offline Mirroring (`saveCurrentLayout`)**: Every autosave pass automatically syncs state to browser storage (`roomsketch_layout_{projectId}_{floorId}`) in parallel with remote network calls, ensuring zero work is ever lost.
 - **Defense Point for Examiners:** *"We adopted an offline-first resilient architecture pattern: our client state managers guarantee that core drafting operations like project creation, level management, and autosaves succeed with sub-millisecond local latency, even when cloud instances are cold-booting."*
+
+---
+
+### Commit `90ec366` — Capstone Defense Showcase & Complete User Manual (`.docx`)
+- **Commit Title:** `docs: add capstone defense showcase guide and complete user manual docx`
+- **Core Files:** `ROOMSKETCH_USER_GUIDE_AND_DEFENSE_SHOWCASE.docx`
+- **Problem Solved:** Consolidated all architectural workflows, usage procedures, and examiner defense talking points into a downloadable Word deliverable.
+
+---
+
+### Commit `238a29b` — Registration Standby Wake-Up Poller & Instant Bypass
+- **Commit Title:** `fix(auth): add standby wake-up poller, proactive health ping, and instant access bypass to registration`
+- **Core Files:** `frontend/src/app/(auth)/register/page.tsx`
+- **Problem Solved:** New users registering while the cloud backend was waking up previously saw gateway errors instead of automatic completion.
+- **Technical Explanation:** Added background `/api/health` pinging on mount, a 2.5s auto-retry registration poller (`pollAndRetryRegistration`), input trim/lowercase normalization, a **`Skip Wait & Enter Dashboard Instantly`** bypass button, and **`1-Click Instant Demo Access`** directly on `/register`.
+- **Defense Point for Examiners:** *"Both signup and login pages now implement resilient cold-start recovery with proactive warming, automatic retry loops, and zero-wait demo entry."*
 
 ---
 
