@@ -549,25 +549,30 @@ export default function EditorPage() {
         )}
 
         {/* Architectural Cost Estimator & BoQ Modal */}
-        <BoQModal
-          isOpen={boqModalOpen}
-          onClose={() => setBoqModalOpen(false)}
-          projectName={projectName}
-          floorName={floorName}
-          rooms={rooms}
-          doorsWindows={doorsWindows}
-          furniture={furniture}
-          unit={unit}
-        />
-                {/* Sunlight & Ventilation Analyzer Modal */}
-                <SunlightVentilationModal
-          isOpen={sunlightAnalyzerOpen}
-          onClose={() => setSunlightAnalyzerOpen(false)}
-          projectName={projectName}
-          floorName={floorName}
-          rooms={rooms}
-          doorsWindows={doorsWindows}
-        />
+        {boqModalOpen && (
+          <BoQModal
+            isOpen={boqModalOpen}
+            onClose={() => setBoqModalOpen(false)}
+            projectName={projectName}
+            floorName={floorName}
+            rooms={rooms}
+            doorsWindows={doorsWindows}
+            furniture={furniture}
+            unit={unit}
+          />
+        )}
+
+        {/* Sunlight & Ventilation Analyzer Modal */}
+        {sunlightAnalyzerOpen && (
+          <SunlightVentilationModal
+            isOpen={sunlightAnalyzerOpen}
+            onClose={() => setSunlightAnalyzerOpen(false)}
+            projectName={projectName}
+            floorName={floorName}
+            rooms={rooms}
+            doorsWindows={doorsWindows}
+          />
+        )}
 
         {/* AI Architectural Ergonomics & Auto-Furnish Modal */}
         {aiAdvisorModalOpen && (
