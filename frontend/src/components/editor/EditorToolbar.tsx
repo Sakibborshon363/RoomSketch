@@ -22,6 +22,7 @@ import {
   Sparkles,
   HelpCircle,
   Calculator,
+  Sun,
   Zap,
   Upload,
   Wand2,
@@ -34,6 +35,7 @@ interface EditorToolbarProps {
   onShare: () => void;
   onOpenShortcuts?: () => void;
   onOpenBoQ?: () => void;
+  onOpenSunlightAnalyzer?: () => void;
   onOpenAiAdvisor?: () => void;
   onAutoFixCollisions?: () => void;
   onOpenImageToArch?: () => void;
@@ -47,6 +49,7 @@ export function EditorToolbar({
   onShare,
   onOpenShortcuts,
   onOpenBoQ,
+  onOpenSunlightAnalyzer,
   onOpenAiAdvisor,
   onAutoFixCollisions,
   onOpenImageToArch,
@@ -339,6 +342,19 @@ export function EditorToolbar({
           >
             <Calculator className="h-3.5 w-3.5 text-emerald-600" />
             <span className="hidden sm:inline">Cost / BoQ</span>
+          </Button>
+        )}
+                {/* Sunlight & Ventilation Analyzer */}
+                {onOpenSunlightAnalyzer && (
+          <Button
+            variant="outline"
+            size="sm"
+            onClick={onOpenSunlightAnalyzer}
+            className="text-xs font-bold gap-1.5 h-9 border-amber-200 text-amber-800 hover:bg-amber-50 hover:border-amber-300"
+            title="Sunlight & Ventilation Analyzer"
+          >
+            <Sun className="h-3.5 w-3.5 text-amber-600" />
+            <span className="hidden sm:inline">Sunlight / Ventilation</span>
           </Button>
         )}
 
