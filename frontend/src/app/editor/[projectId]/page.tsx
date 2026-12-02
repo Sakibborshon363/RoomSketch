@@ -19,6 +19,7 @@ import { AiAdvisorModal } from "@/components/editor/AiAdvisorModal";
 import { AiCopilotDrawer } from "@/components/editor/AiCopilotDrawer";
 import { ImageToArchitectureModal } from "@/components/editor/ImageToArchitectureModal";
 import { AiPlanGeneratorModal } from "@/components/editor/AiPlanGeneratorModal";
+import { SunlightVentilationModal } from "@/components/editor/SunlightVentilationModal";
 import { autoResolveCollisions, validateLayout } from "@/lib/collisionDetection";
 import { GeneratedStructurePlan } from "@/lib/aiStructureGenerator";
 import { Loader2, Download, Share2, Copy, Check, ExternalLink, ShieldAlert, Sparkles } from "lucide-react";
@@ -114,6 +115,7 @@ export default function EditorPage() {
   const [isShareActive, setIsShareActive] = useState(true);
   const [shortcutsModalOpen, setShortcutsModalOpen] = useState(false);
   const [boqModalOpen, setBoqModalOpen] = useState(false);
+  const [sunlightAnalyzerOpen, setSunlightAnalyzerOpen] = useState(false);
   const [aiAdvisorModalOpen, setAiAdvisorModalOpen] = useState(false);
   const [imageToArchModalOpen, setImageToArchModalOpen] = useState(false);
   const [aiPlanGenModalOpen, setAiPlanGenModalOpen] = useState(false);
@@ -389,6 +391,7 @@ export default function EditorPage() {
           onShare={handleOpenShare}
           onOpenShortcuts={() => setShortcutsModalOpen(true)}
           onOpenBoQ={() => setBoqModalOpen(true)}
+          onOpenSunlightAnalyzer={() => setSunlightAnalyzerOpen(true)}
           onOpenAiAdvisor={() => setAiAdvisorModalOpen(true)}
           onAutoFixCollisions={handleOneClickAutoFixCollisions}
           onOpenImageToArch={() => setImageToArchModalOpen(true)}
@@ -533,6 +536,15 @@ export default function EditorPage() {
           doorsWindows={doorsWindows}
           furniture={furniture}
           unit={unit}
+        />
+                {/* Sunlight & Ventilation Analyzer Modal */}
+                <SunlightVentilationModal
+          isOpen={sunlightAnalyzerOpen}
+          onClose={() => setSunlightAnalyzerOpen(false)}
+          projectName={projectName}
+          floorName={floorName}
+          rooms={rooms}
+          doorsWindows={doorsWindows}
         />
 
         {/* AI Architectural Ergonomics & Auto-Furnish Modal */}
