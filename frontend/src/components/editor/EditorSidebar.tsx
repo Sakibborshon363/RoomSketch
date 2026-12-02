@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import { Button } from "@/components/ui/Button";
 import { FURNITURE_CATALOG } from "@/lib/furnitureCatalog";
@@ -83,7 +84,47 @@ export function EditorSidebar() {
     rooms,
     furniture,
     doorsWindows,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      addRoom: s.addRoom,
+      updateRoom: s.updateRoom,
+      addFurniture: s.addFurniture,
+      updateFurniture: s.updateFurniture,
+      addDoorWindow: s.addDoorWindow,
+      setActiveTool: s.setActiveTool,
+      selectedId: s.selectedId,
+      selectedType: s.selectedType,
+      floors: s.floors,
+      floorId: s.floorId,
+      floorName: s.floorName,
+      switchFloor: s.switchFloor,
+      addFloor: s.addFloor,
+      deleteFloor: s.deleteFloor,
+      duplicateCurrentFloor: s.duplicateCurrentFloor,
+      updateFloorDetails: s.updateFloorDetails,
+      showGrid: s.showGrid,
+      setShowGrid: s.setShowGrid,
+      showMeasurements: s.showMeasurements,
+      setShowMeasurements: s.setShowMeasurements,
+      snapToGrid: s.snapToGrid,
+      setSnapToGrid: s.setSnapToGrid,
+      showFurniture: s.showFurniture,
+      setShowFurniture: s.setShowFurniture,
+      showRoomLabels: s.showRoomLabels,
+      setShowRoomLabels: s.setShowRoomLabels,
+      showElectrical: s.showElectrical,
+      setShowElectrical: s.setShowElectrical,
+      showPlumbing: s.showPlumbing,
+      setShowPlumbing: s.setShowPlumbing,
+      showLighting: s.showLighting,
+      setShowLighting: s.setShowLighting,
+      showHvac: s.showHvac,
+      setShowHvac: s.setShowHvac,
+      rooms: s.rooms,
+      furniture: s.furniture,
+      doorsWindows: s.doorsWindows,
+    }))
+  );
 
   const roomPresets = [
     { name: "Living & dining", width: 380, height: 300, color: "#EBDCCB", material: "warm_oak", desc: "33.3 m² standard living" },

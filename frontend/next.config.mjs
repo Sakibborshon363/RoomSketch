@@ -1,6 +1,14 @@
 /** @type {import('next').NextConfig} */
 const nextConfig = {
   reactStrictMode: true,
+  compress: true,
+  poweredByHeader: false,
+  images: {
+    unoptimized: true,
+  },
+  experimental: {
+    optimizePackageImports: ["lucide-react", "three"],
+  },
   webpack: (config) => {
     config.resolve.alias = {
       ...config.resolve.alias,

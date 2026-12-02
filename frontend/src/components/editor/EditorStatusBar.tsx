@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import { UnitSystem } from "@/types/editor";
 import {
@@ -11,6 +12,17 @@ import {
   ChevronDown,
 } from "lucide-react";
 
+const CursorCoordinates = React.memo(function CursorCoordinates() {
+  const cursorPos = useEditorStore((s) => s.cursorPos);
+  return (
+    <div className="flex items-center gap-1.5 text-stone-500 font-mono text-[11px]">
+      <span>X: {cursorPos.x.toFixed(2)}m</span>
+      <span>·</span>
+      <span>Y: {cursorPos.y.toFixed(2)}m</span>
+    </div>
+  );
+});
+
 export function EditorStatusBar() {
   const {
     zoom,
@@ -20,11 +32,23 @@ export function EditorStatusBar() {
     setSnapToGrid,
     unit,
     setUnit,
-    cursorPos,
     selectedId,
     rooms,
     activeTool,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      zoom: s.zoom,
+      setZoom: s.setZoom,
+      fitToScreen: s.fitToScreen,
+      snapToGrid: s.snapToGrid,
+      setSnapToGrid: s.setSnapToGrid,
+      unit: s.unit,
+      setUnit: s.setUnit,
+      selectedId: s.selectedId,
+      rooms: s.rooms,
+      activeTool: s.activeTool,
+    }))
+  );
 
   const selectedRoom = rooms.find((r) => r.id === selectedId);
 
@@ -32,11 +56,7 @@ export function EditorStatusBar() {
     <footer className="sticky bottom-0 z-30 flex h-10 w-full items-center justify-between border-t border-stone-200/90 bg-[#FBFBFA]/95 px-4 text-xs font-semibold text-stone-600 backdrop-blur-md select-none">
       {/* Left: Cursor coordinates and selection status */}
       <div className="flex items-center gap-4">
-        <div className="flex items-center gap-1.5 text-stone-500 font-mono text-[11px]">
-          <span>X: {cursorPos.x.toFixed(2)}m</span>
-          <span>·</span>
-          <span>Y: {cursorPos.y.toFixed(2)}m</span>
-        </div>
+        <CursorCoordinates />
 
         <div className="h-3 w-px bg-stone-200 hidden sm:block" />
 

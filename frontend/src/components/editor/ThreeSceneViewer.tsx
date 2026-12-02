@@ -2,6 +2,7 @@
 
 import React, { useEffect, useRef, useState } from "react";
 import * as THREE from "three";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import {
   Layers,
@@ -31,7 +32,20 @@ export default function ThreeSceneViewer() {
     showHvac,
     viewMode,
     setViewMode,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      rooms: s.rooms,
+      furniture: s.furniture,
+      doorsWindows: s.doorsWindows,
+      showFurniture: s.showFurniture,
+      showElectrical: s.showElectrical,
+      showPlumbing: s.showPlumbing,
+      showLighting: s.showLighting,
+      showHvac: s.showHvac,
+      viewMode: s.viewMode,
+      setViewMode: s.setViewMode,
+    }))
+  );
 
   const [wallHeightMode, setWallHeightMode] = useState<"cutaway" | "full">("cutaway");
   const [cameraPreset, setCameraPreset] = useState<"isometric" | "topdown" | "eyelevel">("isometric");
@@ -64,7 +78,7 @@ export default function ThreeSceneViewer() {
     const camera = new THREE.PerspectiveCamera(45, width / height, 0.1, 200);
     const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
     renderer.setSize(width, height);
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 
@@ -114,8 +128,8 @@ export default function ThreeSceneViewer() {
     const sunLight = new THREE.DirectionalLight(0xfffaed, 1.4);
     sunLight.position.set(20, 35, 20);
     sunLight.castShadow = true;
-    sunLight.shadow.mapSize.width = 2048;
-    sunLight.shadow.mapSize.height = 2048;
+    sunLight.shadow.mapSize.width = 1024;
+    sunLight.shadow.mapSize.height = 1024;
     sunLight.shadow.camera.near = 0.5;
     sunLight.shadow.camera.far = 100;
     sunLight.shadow.camera.left = -25;

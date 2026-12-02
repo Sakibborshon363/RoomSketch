@@ -3,6 +3,7 @@
 import React, { useEffect, useState } from "react";
 import dynamic from "next/dynamic";
 import { useParams, useRouter } from "next/navigation";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import { AuthGuard } from "@/components/auth/AuthGuard";
 import { EditorToolbar } from "@/components/editor/EditorToolbar";
@@ -104,7 +105,19 @@ export default function EditorPage() {
     unit,
     viewMode,
     saveCurrentLayout,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      loadProjectAndFloor: s.loadProjectAndFloor,
+      projectName: s.projectName,
+      floorName: s.floorName,
+      rooms: s.rooms,
+      doorsWindows: s.doorsWindows,
+      furniture: s.furniture,
+      unit: s.unit,
+      viewMode: s.viewMode,
+      saveCurrentLayout: s.saveCurrentLayout,
+    }))
+  );
   const { success, error: toastError } = useToast();
 
   const [isLoading, setIsLoading] = useState(true);
@@ -160,7 +173,14 @@ export default function EditorPage() {
 
   useEffect(() => {
     if (projectId) {
+      // Prefetch lazy view chunks in the background for zero-wait 2D -> 3D -> CAD Elevation -> Facade transitions
+      const prefetchTimer = setTimeout(() => {
+        void import("@/components/editor/ThreeSceneViewer");
+        void import("@/components/editor/CadElevationViewer");
+        void import("@/components/editor/ArchitecturalViewViewer");
+      }, 600);
       loadProjectAndFloor(projectId).finally(() => setIsLoading(false));
+      return () => clearTimeout(prefetchTimer);
     }
   }, [projectId, loadProjectAndFloor]);
 
@@ -521,10 +541,12 @@ export default function EditorPage() {
         </Modal>
 
         {/* Keyboard Shortcuts Modal (Phase 8) */}
-        <ShortcutsModal
-          isOpen={shortcutsModalOpen}
-          onClose={() => setShortcutsModalOpen(false)}
-        />
+        {shortcutsModalOpen && (
+          <ShortcutsModal
+            isOpen={shortcutsModalOpen}
+            onClose={() => setShortcutsModalOpen(false)}
+          />
+        )}
 
         {/* Architectural Cost Estimator & BoQ Modal */}
         <BoQModal
@@ -548,34 +570,40 @@ export default function EditorPage() {
         />
 
         {/* AI Architectural Ergonomics & Auto-Furnish Modal */}
-        <AiAdvisorModal
-          isOpen={aiAdvisorModalOpen}
-          onClose={() => setAiAdvisorModalOpen(false)}
-          projectName={projectName}
-          floorName={floorName}
-          rooms={rooms}
-          doorsWindows={doorsWindows}
-          furniture={furniture}
-          onApplyAutoFurnish={handleApplyAutoFurnish}
-          onAutoFixAll={(fixedFurniture, count) => {
-            useEditorStore.getState().setFurnitureList(fixedFurniture);
-            success("Autonomous Fix Applied", `Resolved ${count} layout collision(s) & clearance issues.`);
-          }}
-        />
+        {aiAdvisorModalOpen && (
+          <AiAdvisorModal
+            isOpen={aiAdvisorModalOpen}
+            onClose={() => setAiAdvisorModalOpen(false)}
+            projectName={projectName}
+            floorName={floorName}
+            rooms={rooms}
+            doorsWindows={doorsWindows}
+            furniture={furniture}
+            onApplyAutoFurnish={handleApplyAutoFurnish}
+            onAutoFixAll={(fixedFurniture, count) => {
+              useEditorStore.getState().setFurnitureList(fixedFurniture);
+              success("Autonomous Fix Applied", `Resolved ${count} layout collision(s) & clearance issues.`);
+            }}
+          />
+        )}
 
         {/* AI Photo-to-Architecture Modal (Upload Online Building Picture) */}
-        <ImageToArchitectureModal
-          isOpen={imageToArchModalOpen}
-          onClose={() => setImageToArchModalOpen(false)}
-          onApplyProject={handleApplyGeneratedPlan}
-        />
+        {imageToArchModalOpen && (
+          <ImageToArchitectureModal
+            isOpen={imageToArchModalOpen}
+            onClose={() => setImageToArchModalOpen(false)}
+            onApplyProject={handleApplyGeneratedPlan}
+          />
+        )}
 
         {/* AI Automated 2D Plan & Structure Generator Modal */}
-        <AiPlanGeneratorModal
-          isOpen={aiPlanGenModalOpen}
-          onClose={() => setAiPlanGenModalOpen(false)}
-          onApplyPlan={handleApplyGeneratedPlan}
-        />
+        {aiPlanGenModalOpen && (
+          <AiPlanGeneratorModal
+            isOpen={aiPlanGenModalOpen}
+            onClose={() => setAiPlanGenModalOpen(false)}
+            onApplyPlan={handleApplyGeneratedPlan}
+          />
+        )}
 
         {/* RoomSketch AI Architectural Copilot Chatbot */}
         <AiCopilotDrawer

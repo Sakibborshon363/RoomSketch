@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import { Button } from "@/components/ui/Button";
 import { Input } from "@/components/ui/Input";
@@ -59,7 +60,37 @@ export function PropertiesPanel() {
     duplicateDoorWindow,
     rotateDoorWindow,
     setSelection,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      rooms: s.rooms,
+      furniture: s.furniture,
+      doorsWindows: s.doorsWindows,
+      selectedId: s.selectedId,
+      selectedType: s.selectedType,
+      unit: s.unit,
+      floorName: s.floorName,
+      floorId: s.floorId,
+      floors: s.floors,
+      updateFloorDetails: s.updateFloorDetails,
+      addFloor: s.addFloor,
+      deleteFloor: s.deleteFloor,
+      duplicateCurrentFloor: s.duplicateCurrentFloor,
+      updateRoom: s.updateRoom,
+      deleteRoom: s.deleteRoom,
+      duplicateRoom: s.duplicateRoom,
+      updateFurniture: s.updateFurniture,
+      deleteFurniture: s.deleteFurniture,
+      duplicateFurniture: s.duplicateFurniture,
+      rotateFurniture: s.rotateFurniture,
+      toggleFurnitureLock: s.toggleFurnitureLock,
+      reorderFurnitureZIndex: s.reorderFurnitureZIndex,
+      updateDoorWindow: s.updateDoorWindow,
+      deleteDoorWindow: s.deleteDoorWindow,
+      duplicateDoorWindow: s.duplicateDoorWindow,
+      rotateDoorWindow: s.rotateDoorWindow,
+      setSelection: s.setSelection,
+    }))
+  );
 
   const selectedRoom = selectedType === "room" ? rooms.find((r) => r.id === selectedId) : null;
   const selectedFurniture = selectedType === "furniture" ? furniture.find((f) => f.id === selectedId) : null;

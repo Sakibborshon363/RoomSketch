@@ -1,6 +1,7 @@
 "use client";
 
 import React from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import {
   MousePointer2,
@@ -34,7 +35,21 @@ export function FloatingToolPalette() {
     furniture,
     doorsWindows,
     setFurnitureList,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      activeTool: s.activeTool,
+      setActiveTool: s.setActiveTool,
+      undo: s.undo,
+      redo: s.redo,
+      history: s.history,
+      viewMode: s.viewMode,
+      setViewMode: s.setViewMode,
+      rooms: s.rooms,
+      furniture: s.furniture,
+      doorsWindows: s.doorsWindows,
+      setFurnitureList: s.setFurnitureList,
+    }))
+  );
   const { success } = useToast();
 
   const handleFixCollisions = () => {

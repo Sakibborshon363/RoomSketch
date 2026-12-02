@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useRef, useState, useEffect, useCallback, useMemo } from "react";
-import { Stage, Layer, Rect, Line, Text, Group, Circle } from "react-konva";
+import { Stage, Layer, Rect, Line, Text, Group, Circle, Shape } from "react-konva";
 import Konva from "konva";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import { RoomItem } from "@/types/editor";
 import { formatDimension, formatArea } from "@/lib/utils";
@@ -48,7 +49,46 @@ export default function EditorCanvas() {
     duplicateDoorWindow,
     rotateDoorWindow,
     setActiveTool,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      rooms: s.rooms,
+      doorsWindows: s.doorsWindows,
+      furniture: s.furniture,
+      selectedId: s.selectedId,
+      activeTool: s.activeTool,
+      zoom: s.zoom,
+      stagePos: s.stagePos,
+      gridSize: s.gridSize,
+      showGrid: s.showGrid,
+      showMeasurements: s.showMeasurements,
+      snapToGrid: s.snapToGrid,
+      showFurniture: s.showFurniture,
+      showRoomLabels: s.showRoomLabels,
+      showElectrical: s.showElectrical,
+      showPlumbing: s.showPlumbing,
+      showLighting: s.showLighting,
+      showHvac: s.showHvac,
+      unit: s.unit,
+      setZoom: s.setZoom,
+      setStagePos: s.setStagePos,
+      setCursorPos: s.setCursorPos,
+      setSelection: s.setSelection,
+      addRoom: s.addRoom,
+      updateRoom: s.updateRoom,
+      addFurniture: s.addFurniture,
+      updateFurniture: s.updateFurniture,
+      deleteFurniture: s.deleteFurniture,
+      duplicateFurniture: s.duplicateFurniture,
+      rotateFurniture: s.rotateFurniture,
+      toggleFurnitureLock: s.toggleFurnitureLock,
+      addDoorWindow: s.addDoorWindow,
+      updateDoorWindow: s.updateDoorWindow,
+      deleteDoorWindow: s.deleteDoorWindow,
+      duplicateDoorWindow: s.duplicateDoorWindow,
+      rotateDoorWindow: s.rotateDoorWindow,
+      setActiveTool: s.setActiveTool,
+    }))
+  );
 
   const stageRef = useRef<Konva.Stage>(null);
   const containerRef = useRef<HTMLDivElement>(null);
@@ -271,6 +311,8 @@ export default function EditorCanvas() {
     }
   };
 
+  const cursorRafRef = useRef<number | null>(null);
+
   const handleMouseMove = (e: Konva.KonvaEventObject<MouseEvent>) => {
     const stage = stageRef.current;
     if (!stage) return;
@@ -281,7 +323,12 @@ export default function EditorCanvas() {
     const rawX = (pointer.x - stage.x()) / scale;
     const rawY = (pointer.y - stage.y()) / scale;
 
-    setCursorPos({ x: rawX * 0.04, y: rawY * 0.04 });
+    if (cursorRafRef.current === null) {
+      cursorRafRef.current = requestAnimationFrame(() => {
+        cursorRafRef.current = null;
+        setCursorPos({ x: rawX * 0.04, y: rawY * 0.04 });
+      });
+    }
 
     if (isDrawing && drawStart) {
       setDrawCurrent({ x: snap(rawX), y: snap(rawY) });
@@ -402,34 +449,29 @@ export default function EditorCanvas() {
         onMouseMove={handleMouseMove}
         onMouseUp={handleMouseUp}
       >
-        {/* Layer 1: Infinite Grid Lines */}
+        {/* Layer 1: Viewport-Culled Fast Infinite Dot Grid (single native canvas pass) */}
         {showGrid && (
           <Layer listening={false}>
-            {/* Draw architectural subtle dot grid */}
-            {(() => {
-              const dots = [];
-              const startX = -1000;
-              const endX = 3000;
-              const startY = -1000;
-              const endY = 3000;
-              const step = gridSize * 2; // 40px grid
+            <Shape
+              listening={false}
+              perfectDrawEnabled={false}
+              sceneFunc={(ctx) => {
+                const step = gridSize * 2;
+                const minX = Math.floor((-stagePos.x / zoom) / step) * step - step;
+                const maxX = Math.ceil(((dimensions.width - stagePos.x) / zoom) / step) * step + step;
+                const minY = Math.floor((-stagePos.y / zoom) / step) * step - step;
+                const maxY = Math.ceil(((dimensions.height - stagePos.y) / zoom) / step) * step + step;
 
-              for (let x = startX; x <= endX; x += step) {
-                for (let y = startY; y <= endY; y += step) {
-                  dots.push(
-                    <Circle
-                      key={`grid-${x}-${y}`}
-                      x={x}
-                      y={y}
-                      radius={1}
-                      fill="#D6D1C7"
-                      opacity={0.6}
-                    />
-                  );
+                ctx.fillStyle = "rgba(214, 209, 199, 0.7)";
+                ctx.beginPath();
+                for (let x = minX; x <= maxX; x += step) {
+                  for (let y = minY; y <= maxY; y += step) {
+                    ctx.rect(x - 1, y - 1, 2, 2);
+                  }
                 }
-              }
-              return dots;
-            })()}
+                ctx.fill();
+              }}
+            />
           </Layer>
         )}
 

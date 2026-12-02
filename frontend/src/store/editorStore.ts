@@ -169,8 +169,61 @@ export const useEditorStore = create<EditorState>((set, get) => ({
   setSelection: (selectedId, selectedType = null) => set({ selectedId, selectedType }),
 
   loadProjectAndFloor: async (projectId: string, targetFloorId?: string) => {
+    const readCachedLayout = (floorKey: string): FloorLayoutData | null => {
+      if (typeof window === "undefined" || typeof localStorage === "undefined") return null;
+      try {
+        const stored = localStorage.getItem(`roomsketch_layout_${projectId}_${floorKey}`);
+        return stored ? JSON.parse(stored) : null;
+      } catch {
+        return null;
+      }
+    };
+
+    const readCachedProjectMeta = () => {
+      let projectName = "My Floor Plan";
+      let unitSystem: UnitSystem = "METERS";
+      if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
+        try {
+          const storedProjects = localStorage.getItem("roomsketch_custom_projects");
+          if (storedProjects) {
+            const list = JSON.parse(storedProjects);
+            const found = list.find((p: { id: string }) => p.id === projectId);
+            if (found) {
+              projectName = found.name;
+              unitSystem = (found.unitSystem as UnitSystem) || "METERS";
+            }
+          }
+        } catch {}
+      }
+      return { projectName, unitSystem };
+    };
+
+    // Hydrate immediately from local cache so the canvas renders in 0ms while refreshing from cloud
+    const activeFallbackFloorId = targetFloorId || "floor-1";
+    const cachedLocalLayout = readCachedLayout(activeFallbackFloorId);
+    const { projectName: localProjName, unitSystem: localUnit } = readCachedProjectMeta();
+
+    if (cachedLocalLayout && get().projectId !== projectId) {
+      set({
+        projectId,
+        projectName: localProjName,
+        unit: localUnit,
+        floors: [{ id: activeFallbackFloorId, name: "Ground floor", floorNumber: 1 }],
+        floorId: activeFallbackFloorId,
+        floorName: "Ground floor",
+        rooms: cachedLocalLayout.rooms || [],
+        furniture: cachedLocalLayout.furniture || [],
+        doorsWindows: cachedLocalLayout.doorsWindows || [],
+        selectedId: null,
+        selectedType: null,
+        saveStatus: "saved",
+        history: { past: [], future: [] },
+      });
+      get().fitToScreen();
+    }
+
     try {
-      const res = await api.get(`/projects/${projectId}`);
+      const res = await api.get(`/projects/${projectId}`, { timeout: 4500 });
       if (res.data.success) {
         const project = res.data.data;
         const floors = project.floors || [];
@@ -197,6 +250,15 @@ export const useEditorStore = create<EditorState>((set, get) => ({
           }
         }
 
+        if (typeof window !== "undefined" && typeof localStorage !== "undefined" && activeFloor?.id) {
+          try {
+            localStorage.setItem(
+              `roomsketch_layout_${project.id}_${activeFloor.id}`,
+              JSON.stringify(layoutData)
+            );
+          } catch {}
+        }
+
         set({
           projectId: project.id,
           projectName: project.name,
@@ -220,40 +282,14 @@ export const useEditorStore = create<EditorState>((set, get) => ({
         get().fitToScreen();
       }
     } catch (err) {
-      console.warn("Backend loadProjectAndFloor unavailable, falling back to local storage / resilient blueprint", err);
-      
-      // Look up project details in local storage if created by the user
-      let projectName = "My Floor Plan";
-      let unitSystem: UnitSystem = "METERS";
-      if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-        try {
-          const storedProjects = localStorage.getItem("roomsketch_custom_projects");
-          if (storedProjects) {
-            const list = JSON.parse(storedProjects);
-            const found = list.find((p: { id: string }) => p.id === projectId);
-            if (found) {
-              projectName = found.name;
-              unitSystem = (found.unitSystem as UnitSystem) || "METERS";
-            }
-          }
-        } catch (e) {
-          console.warn("Could not read local custom projects", e);
-        }
+      console.warn("Backend loadProjectAndFloor unavailable, using cached/resilient blueprint", err);
+      if (cachedLocalLayout) {
+        return;
       }
 
-      // Check for cached floor layout in localStorage
       const activeFloorId = targetFloorId || "floor-1";
-      let localLayout: FloorLayoutData | null = null;
-      if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-        try {
-          const stored = localStorage.getItem(`roomsketch_layout_${projectId}_${activeFloorId}`);
-          if (stored) {
-            localLayout = JSON.parse(stored);
-          }
-        } catch (e) {
-          console.warn("Could not read local floor layout", e);
-        }
-      }
+      const { projectName, unitSystem } = readCachedProjectMeta();
+      const localLayout = readCachedLayout(activeFloorId);
 
       if (localLayout) {
         set({
