@@ -78,10 +78,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
     try {
       if (storedUser) {
-        set({ user: JSON.parse(storedUser), token, isAuthenticated: true });
+        // Hydrate immediately from local cache so protected routes render in 0ms
+        set({ user: JSON.parse(storedUser), token, isAuthenticated: true, isLoading: false });
       }
 
-      const res = await api.get("/users/me");
+      // Skip network verification for instant demo or offline bypass tokens
+      if (token.startsWith("demo-session-token-") || token.startsWith("user-token-")) {
+        set({ isLoading: false });
+        return;
+      }
+
+      const res = await api.get("/users/me", { timeout: 4000 });
       if (res.data.success) {
         const freshUser: User = res.data.data;
         safeStorage.setItem("roomsketch_user", JSON.stringify(freshUser));

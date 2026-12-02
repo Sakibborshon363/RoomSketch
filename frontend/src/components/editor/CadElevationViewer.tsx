@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useState, useRef, useMemo } from "react";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import {
   computeElevationModel,
@@ -38,7 +39,18 @@ export function CadElevationViewer() {
     setViewMode,
     addBatchRooms,
     addDoorWindow,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      rooms: s.rooms,
+      doorsWindows: s.doorsWindows,
+      projectName: s.projectName,
+      unit: s.unit,
+      viewMode: s.viewMode,
+      setViewMode: s.setViewMode,
+      addBatchRooms: s.addBatchRooms,
+      addDoorWindow: s.addDoorWindow,
+    }))
+  );
 
   // CAD Elevation Options
   const [orientation, setOrientation] = useState<ElevationOrientation>("BACK");

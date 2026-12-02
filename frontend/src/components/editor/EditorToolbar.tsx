@@ -2,6 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
+import { useShallow } from "zustand/react/shallow";
 import { useEditorStore } from "@/store/editorStore";
 import { useAuthStore } from "@/store/authStore";
 import { Button } from "@/components/ui/Button";
@@ -71,7 +72,28 @@ export function EditorToolbar({
     setShowMeasurements,
     viewMode,
     setViewMode,
-  } = useEditorStore();
+  } = useEditorStore(
+    useShallow((s) => ({
+      projectName: s.projectName,
+      floorName: s.floorName,
+      floors: s.floors,
+      switchFloor: s.switchFloor,
+      addFloor: s.addFloor,
+      duplicateCurrentFloor: s.duplicateCurrentFloor,
+      saveStatus: s.saveStatus,
+      saveCurrentLayout: s.saveCurrentLayout,
+      lastSavedAt: s.lastSavedAt,
+      undo: s.undo,
+      redo: s.redo,
+      history: s.history,
+      showGrid: s.showGrid,
+      setShowGrid: s.setShowGrid,
+      showMeasurements: s.showMeasurements,
+      setShowMeasurements: s.setShowMeasurements,
+      viewMode: s.viewMode,
+      setViewMode: s.setViewMode,
+    }))
+  );
 
   const { user } = useAuthStore();
   const [exportMenuOpen, setExportMenuOpen] = useState(false);

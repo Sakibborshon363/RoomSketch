@@ -105,70 +105,83 @@ export const useProjectStore = create<ProjectState>((set, get) => ({
   setSelectedUnit: (selectedUnit) => set({ selectedUnit }),
 
   fetchProjects: async () => {
-    set({ isLoading: true });
-    let remoteProjects: Project[] = [];
+    // Hydrate immediately from local cache + defaults so the dashboard shows in 0ms
+    const readLocalProjects = (key: string): Project[] => {
+      if (typeof window === "undefined" || typeof localStorage === "undefined") return [];
+      try {
+        const stored = localStorage.getItem(key);
+        return stored ? JSON.parse(stored) : [];
+      } catch {
+        return [];
+      }
+    };
+
+    const mergeProjects = (remote: Project[]): Project[] => {
+      const localCustom = readLocalProjects("roomsketch_custom_projects");
+      const projectMap = new Map<string, Project>();
+      DEFAULT_DEMO_PROJECTS.forEach((p) => projectMap.set(p.id, p));
+      remote.forEach((p) => projectMap.set(p.id, p));
+      localCustom.forEach((p) => projectMap.set(p.id, p));
+      return Array.from(projectMap.values());
+    };
+
+    const cachedRemote = readLocalProjects("roomsketch_cached_projects");
+    const instantProjects = mergeProjects(cachedRemote);
+    set({
+      projects: instantProjects,
+      stats: get().stats || DEFAULT_DEMO_STATS,
+      isLoading: false,
+    });
+
     try {
       const { sortBy, searchQuery } = get();
       const params = new URLSearchParams();
       if (sortBy) params.append("sort", sortBy);
       if (searchQuery) params.append("search", searchQuery);
 
-      const res = await api.get(`/projects?${params.toString()}`);
+      const res = await api.get(`/projects?${params.toString()}`, { timeout: 5000 });
       if (res.data.success && Array.isArray(res.data.data)) {
-        remoteProjects = res.data.data;
+        const remoteProjects: Project[] = res.data.data;
+        if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
+          try {
+            localStorage.setItem("roomsketch_cached_projects", JSON.stringify(remoteProjects));
+          } catch {}
+        }
+        set({
+          projects: mergeProjects(remoteProjects),
+          stats: get().stats || DEFAULT_DEMO_STATS,
+          isLoading: false,
+        });
       }
     } catch (err) {
-      console.warn("Failed to load projects from backend, using resilient local storage & demo fallback", err);
+      console.warn("Using instant cached & local projects while cloud syncs", err);
     }
-
-    let localCustomProjects: Project[] = [];
-    if (typeof window !== "undefined" && typeof localStorage !== "undefined") {
-      try {
-        const stored = localStorage.getItem("roomsketch_custom_projects");
-        if (stored) {
-          localCustomProjects = JSON.parse(stored);
-        }
-      } catch (e) {
-        console.warn("Could not parse local projects", e);
-      }
-    }
-
-    // Merge: default demo projects, remote projects, and locally created projects
-    const projectMap = new Map<string, Project>();
-    DEFAULT_DEMO_PROJECTS.forEach((p) => projectMap.set(p.id, p));
-    remoteProjects.forEach((p) => projectMap.set(p.id, p));
-    localCustomProjects.forEach((p) => projectMap.set(p.id, p));
-
-    const finalProjects = Array.from(projectMap.values());
-    set({
-      projects: finalProjects,
-      stats: get().stats || DEFAULT_DEMO_STATS,
-      isLoading: false,
-    });
   },
 
   fetchStats: async () => {
-    try {
-      const res = await api.get("/projects/stats");
-      if (res.data.success) {
-        set({ stats: res.data.data });
-        return;
-      }
-    } catch (err) {
-      console.warn("Failed to load stats, using fallback", err);
-    }
     if (!get().stats) {
       set({ stats: DEFAULT_DEMO_STATS });
+    }
+    try {
+      const res = await api.get("/projects/stats", { timeout: 5000 });
+      if (res.data.success) {
+        set({ stats: res.data.data });
+      }
+    } catch (err) {
+      console.warn("Using cached dashboard stats", err);
     }
   },
 
   createProject: async (name, description, unitSystem, templateId) => {
     try {
-      const res = await api.post("/projects", { name, description, unitSystem, templateId });
+      const res = await api.post("/projects", { name, description, unitSystem, templateId }, { timeout: 4500 });
       if (res.data.success) {
-        await get().fetchProjects();
-        await get().fetchStats();
-        return res.data.data;
+        const created: Project = res.data.data;
+        set((state) => ({
+          projects: [created, ...state.projects.filter((p) => p.id !== created.id)],
+        }));
+        void get().fetchStats();
+        return created;
       }
     } catch (err) {
       console.warn("Backend project creation unavailable or timed out; generating instant resilient project.", err);

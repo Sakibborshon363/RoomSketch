@@ -36,29 +36,37 @@ export default function LandingPage() {
     }
   }, [isAuthenticated, router]);
 
-  const handleInstantDemoLogin = async () => {
+  const handleInstantDemoLogin = () => {
     setIsLoggingIn(true);
-    try {
-      const res = await api.post("/auth/login", {
-        email: "demo@roomsketch.com",
-        password: "password123",
-      });
-      if (res.data.success) {
-        const authData = res.data.data;
-        useAuthStore.getState().setAuth(authData.token, {
-          id: authData.id,
-          email: authData.email,
-          firstName: authData.firstName,
-          lastName: authData.lastName,
-          role: authData.role,
-        });
-        router.push("/dashboard");
-      }
-    } catch {
-      router.push("/login");
-    } finally {
-      setIsLoggingIn(false);
-    }
+    // Instant zero-wait entry into pre-populated demo workspace
+    useAuthStore.getState().setAuth("demo-session-token-" + Date.now(), {
+      id: "demo-user-e51f4081-0f8d-49e4-bd8e-2de41d9e76c9",
+      email: "demo@roomsketch.com",
+      firstName: "Demo",
+      lastName: "Architect",
+      role: "ROLE_USER",
+    });
+    // Quietly attempt real JWT upgrade in background without blocking navigation
+    api
+      .post(
+        "/auth/login",
+        { email: "demo@roomsketch.com", password: "password123" },
+        { timeout: 6000 }
+      )
+      .then((res) => {
+        if (res.data?.success) {
+          const authData = res.data.data;
+          useAuthStore.getState().setAuth(authData.token, {
+            id: authData.id,
+            email: authData.email,
+            firstName: authData.firstName,
+            lastName: authData.lastName,
+            role: authData.role,
+          });
+        }
+      })
+      .catch(() => {});
+    router.push("/dashboard");
   };
 
   return (

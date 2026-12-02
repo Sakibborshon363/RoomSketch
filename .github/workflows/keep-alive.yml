@@ -2,8 +2,8 @@ name: 24-7 Cloud Service Keep-Alive
 
 on:
   schedule:
-    # Run every 10 minutes to prevent Render free-tier containers from sleeping
-    - cron: '*/10 * * * *'
+    # Run every 7 minutes to keep Render free-tier containers warm reliably despite GitHub cron jitter
+    - cron: '*/7 * * * *'
   workflow_dispatch:
 
 jobs:
